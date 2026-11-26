@@ -46,6 +46,25 @@ let package = Package(
 )
 ```
 
+## Shaders
+
+### Transitions
+
+- `.dissolve` / `DissolveModifier`: Breaks the view into particles that drift away
+- `.morph` / `MorphModifier`: Blurs and alpha-thresholds the view so shapes melt into one another
+- `.pixelate` / `PixelateModifier`: Pixelates the view into square blocks
+- `.swirl` / `SwirlModifier`: Twists the view into a vortex around an anchor point
+
+### Effects
+
+- `DitherModifier`: Ordered (Bayer) dithering with a configurable number of color levels
+- `ParameterizedNoiseModifier`: Adds film grain style noise
+- `RippleModifier`: A damped water ripple that expands from an origin point
+- `WaveModifier`: Distorts the view with a looping sine wave
+- `ChromaticAberrationModifier`: Splits the red and blue channels apart like lens fringing
+- `ShimmerModifier`: Sweeps a highlight band across the view, useful for loading placeholders
+- `ShimmeringModifier`: Continuously loops `ShimmerModifier` while `isActive` is true
+
 ## License
 
 Distributed under the BSD 2-Clause License. See ``LICENSE.md`` for more information.

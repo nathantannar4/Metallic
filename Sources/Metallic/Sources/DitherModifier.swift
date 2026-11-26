@@ -72,17 +72,22 @@ struct DitherModifier_Previews: PreviewProvider {
     struct Preview: View {
         @State var scale: CGFloat = 4
         @State var levels: CGFloat = 4
+        @State var isEnabled = true
 
         var body: some View {
             VStack {
-                #if !os(tvOS)
                 VStack {
+                    #if !os(tvOS)
                     Stepper("Scale: \(scale)", value: $scale, step: 1)
 
                     Stepper("Levels: \(levels)", value: $levels, step: 1)
+                    #endif
+
+                    Toggle(isOn: $isEnabled) {
+                        Text("Enabled")
+                    }
                 }
                 .padding(.horizontal)
-                #endif
 
                 Image(systemName: "heart.fill")
                     .font(.system(size: 100))
@@ -90,7 +95,8 @@ struct DitherModifier_Previews: PreviewProvider {
                     .modifier(
                         DitherModifier(
                             scale: scale,
-                            levels: levels
+                            levels: levels,
+                            isEnabled: isEnabled
                         )
                     )
             }

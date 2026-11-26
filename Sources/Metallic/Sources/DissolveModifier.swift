@@ -69,6 +69,7 @@ public struct DissolveModifier: ViewModifier, Animatable {
     public var startPoint: UnitPoint
     public var endPoint: UnitPoint
     public var scale: CGFloat
+    public var isEnabled: Bool
 
     public nonisolated var animatableData: AnimatablePair<AnimatablePair<UnitPoint.AnimatableData, UnitPoint.AnimatableData>, AnimatablePair<CGFloat, CGFloat>> {
         get {
@@ -96,12 +97,14 @@ public struct DissolveModifier: ViewModifier, Animatable {
         progress: CGFloat,
         startPoint: UnitPoint = .center,
         endPoint: UnitPoint = .center,
-        scale: CGFloat = 1
+        scale: CGFloat = 1,
+        isEnabled: Bool = true
     ) {
         self.progress = progress
         self.startPoint = startPoint
         self.endPoint = endPoint
         self.scale = scale
+        self.isEnabled = isEnabled
     }
 
     public func body(content: Content) -> some View {
@@ -132,7 +135,8 @@ public struct DissolveModifier: ViewModifier, Animatable {
                         maxSampleOffset: CGSize(
                             width: proxy.size.width,
                             height: proxy.size.height
-                        )
+                        ),
+                        isEnabled: isEnabled
                     )
             }
     }
@@ -152,12 +156,10 @@ struct DissolveModifier_Previews: PreviewProvider {
     struct Preview: View {
         @State var flag = false
         @State var progress: CGFloat = 0.15
+        @State var isEnabled = true
 
         var body: some View {
             VStack {
-                Toggle(isOn: $flag.animation(.easeOut(duration: 3))) { EmptyView() }
-                    .labelsHidden()
-
                 HStack {
                     HStack {
                         if flag {
@@ -186,6 +188,14 @@ struct DissolveModifier_Previews: PreviewProvider {
                     .frame(width: 100, height: 100)
                 }
 
+                Button {
+                    withAnimation(.easeInOut(duration: 3)) {
+                        flag.toggle()
+                    }
+                } label: {
+                    Text("Trigger Transition")
+                }
+
                 Color.blue
                     .frame(width: 100, height: 100)
                     .modifier(
@@ -193,14 +203,25 @@ struct DissolveModifier_Previews: PreviewProvider {
                             progress: progress,
                             startPoint: .center,
                             endPoint: .center,
-                            scale: 2
+                            scale: 2,
+                            isEnabled: isEnabled
                         )
                     )
 
-                #if !os(tvOS)
-                Slider(value: $progress, in: 0...1)
-                    .padding(.horizontal)
-                #endif
+                VStack {
+                    #if !os(tvOS)
+                    HStack {
+                        Text("Progress")
+
+                        Slider(value: $progress, in: 0...1)
+                    }
+                    #endif
+
+                    Toggle(isOn: $isEnabled) {
+                        Text("Enabled")
+                    }
+                }
+                .padding(.horizontal)
             }
         }
     }

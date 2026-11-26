@@ -39,6 +39,7 @@ extension Transition where Self == MorphTransition {
 public struct MorphModifier: ViewModifier, Animatable {
 
     public var progress: CGFloat
+    public var isEnabled: Bool
 
     public nonisolated var animatableData: CGFloat {
         get { progress }
@@ -46,8 +47,12 @@ public struct MorphModifier: ViewModifier, Animatable {
     }
 
     @inlinable
-    public init(progress: CGFloat) {
+    public init(
+        progress: CGFloat,
+        isEnabled: Bool = true
+    ) {
         self.progress = progress
+        self.isEnabled = isEnabled
     }
 
     public func body(content: Content) -> some View {
@@ -55,7 +60,7 @@ public struct MorphModifier: ViewModifier, Animatable {
             .compositingGroup()
             .visualEffect { content, proxy in
                 content
-                    .blur(radius: max(proxy.size.width, proxy.size.height) / 2 * progress)
+                    .blur(radius: isEnabled ? max(proxy.size.width, proxy.size.height) / 2 * progress : 0)
                     .layerEffect(
                         Shader(
                             function: ShaderFunction(
@@ -64,7 +69,8 @@ public struct MorphModifier: ViewModifier, Animatable {
                             ),
                             arguments: []
                         ),
-                        maxSampleOffset: proxy.size
+                        maxSampleOffset: proxy.size,
+                        isEnabled: isEnabled
                     )
             }
     }
@@ -84,16 +90,22 @@ struct MorphModifier_Previews: PreviewProvider {
     struct Preview: View {
         @State var flag = false
         @State var progress: CGFloat = 0.5
+        @State var isEnabled = true
 
         var body: some View {
             VStack {
-                Toggle(isOn: $flag.animation()) { EmptyView() }
-                    .labelsHidden()
-
                 Image(systemName: flag ? "star.fill" : "heart.fill")
                     .font(.system(size: 100))
                     .transition(.morph)
                     .id(flag)
+
+                Button {
+                    withAnimation {
+                        flag.toggle()
+                    }
+                } label: {
+                    Text("Trigger Transition")
+                }
 
                 ZStack {
                     Image(systemName: "star.fill")
@@ -106,16 +118,27 @@ struct MorphModifier_Previews: PreviewProvider {
                     Image(systemName: "heart.fill")
                         .modifier(
                             MorphModifier(
-                                progress: progress
+                                progress: progress,
+                                isEnabled: isEnabled
                             )
                         )
                 }
                 .font(.system(size: 100))
 
-                #if !os(tvOS)
-                Slider(value: $progress, in: 0...1)
-                    .padding(.horizontal)
-                #endif
+                VStack {
+                    #if !os(tvOS)
+                    HStack {
+                        Text("Progress")
+
+                        Slider(value: $progress, in: 0...1)
+                    }
+                    #endif
+
+                    Toggle(isOn: $isEnabled) {
+                        Text("Enabled")
+                    }
+                }
+                .padding(.horizontal)
             }
         }
     }
